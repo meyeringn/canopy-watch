@@ -638,6 +638,7 @@
   <section class="section active" id="tab-map" role="tabpanel" aria-labelledby="tab-map-btn">
     <h2 class="section-heading">Philadelphia Neighborhood Canopy Coverage</h2>
     <p class="section-sub">Click any neighborhood to see detailed equity metrics. Color = canopy coverage percentage.</p>
+    <p class="section-sub data-note" role="note"><strong>About these numbers:</strong> the neighborhood figures are approximate estimates compiled for planning and advocacy, not yet calculated directly from the source datasets. The equity and heat-risk scores are calculated on this page from those figures with the <a href="https://github.com/meyeringn/canopy-watch/blob/main/data/methodology.md">published formula</a>. A rebuild on the City's 2018 Tree Canopy Assessment and Census data is planned.</p>
 
     <div class="legend" role="group" aria-label="Canopy coverage legend">
       <div class="legend-item"><div class="legend-dot" style="background:#1a3a2a"></div> >30% (High)</div>
@@ -837,58 +838,88 @@
 <script>
 /* ─── NEIGHBORHOOD DATA ─────────────────────────────────────
    Fields: name, district, canopy (%), heatPremium (°F above city avg),
-   medianIncome ($k), disabilityPct (%), equityScore (0-100, higher = more equitable),
+   medianIncome ($k), disabilityPct (%), (equity score is calculated below, not typed),
    co2 (tons/yr), stormwater (million gal/yr), pctNonWhite
 ──────────────────────────────────────────────────────────── */
 const neighborhoods = [
   // Northwest — higher canopy
-  { name: "Chestnut Hill",     district: "Northwest",   canopy: 42, heatPremium: -4, income: 98,  disability: 8,  equity: 76, co2: 1820, storm: 2.4, pctNonWhite: 18 },
-  { name: "Mt. Airy",         district: "Northwest",   canopy: 38, heatPremium: -3, income: 72,  disability: 10, equity: 68, co2: 1640, storm: 2.1, pctNonWhite: 52 },
-  { name: "Roxborough",       district: "Northwest",   canopy: 34, heatPremium: -2, income: 68,  disability: 11, equity: 65, co2: 1460, storm: 1.9, pctNonWhite: 28 },
-  { name: "Germantown",       district: "Northwest",   canopy: 22, heatPremium:  1, income: 38,  disability: 16, equity: 44, co2:  940, storm: 1.2, pctNonWhite: 78 },
-  { name: "Manayunk",         district: "Northwest",   canopy: 28, heatPremium: -1, income: 62,  disability: 9,  equity: 58, co2: 1200, storm: 1.6, pctNonWhite: 24 },
-  { name: "East Falls",       district: "Northwest",   canopy: 30, heatPremium: -1, income: 74,  disability: 8,  equity: 62, co2: 1280, storm: 1.7, pctNonWhite: 30 },
+  { name: "Chestnut Hill",     district: "Northwest",   canopy: 42, heatPremium: -4, income: 98,  disability: 8,  co2: 1820, storm: 2.4, pctNonWhite: 18 },
+  { name: "Mt. Airy",         district: "Northwest",   canopy: 38, heatPremium: -3, income: 72,  disability: 10, co2: 1640, storm: 2.1, pctNonWhite: 52 },
+  { name: "Roxborough",       district: "Northwest",   canopy: 34, heatPremium: -2, income: 68,  disability: 11, co2: 1460, storm: 1.9, pctNonWhite: 28 },
+  { name: "Germantown",       district: "Northwest",   canopy: 22, heatPremium:  1, income: 38,  disability: 16, co2:  940, storm: 1.2, pctNonWhite: 78 },
+  { name: "Manayunk",         district: "Northwest",   canopy: 28, heatPremium: -1, income: 62,  disability: 9,  co2: 1200, storm: 1.6, pctNonWhite: 24 },
+  { name: "East Falls",       district: "Northwest",   canopy: 30, heatPremium: -1, income: 74,  disability: 8,  co2: 1280, storm: 1.7, pctNonWhite: 30 },
 
   // Northeast — mixed
-  { name: "Frankford",        district: "Northeast",   canopy: 12, heatPremium:  5, income: 34,  disability: 19, equity: 28, co2:  510, storm: 0.7, pctNonWhite: 72 },
-  { name: "Mayfair",          district: "Northeast",   canopy: 18, heatPremium:  3, income: 52,  disability: 13, equity: 45, co2:  770, storm: 1.0, pctNonWhite: 42 },
-  { name: "Northeast Philly", district: "Northeast",   canopy: 24, heatPremium:  0, income: 58,  disability: 12, equity: 54, co2: 1020, storm: 1.3, pctNonWhite: 34 },
-  { name: "Rhawnhurst",       district: "Northeast",   canopy: 20, heatPremium:  2, income: 55,  disability: 13, equity: 48, co2:  850, storm: 1.1, pctNonWhite: 38 },
-  { name: "Oxford Circle",    district: "Northeast",   canopy: 14, heatPremium:  4, income: 40,  disability: 17, equity: 33, co2:  595, storm: 0.8, pctNonWhite: 68 },
-  { name: "Holmesburg",       district: "Northeast",   canopy: 22, heatPremium:  1, income: 54,  disability: 12, equity: 50, co2:  930, storm: 1.2, pctNonWhite: 40 },
+  { name: "Frankford",        district: "Northeast",   canopy: 12, heatPremium:  5, income: 34,  disability: 19, co2:  510, storm: 0.7, pctNonWhite: 72 },
+  { name: "Mayfair",          district: "Northeast",   canopy: 18, heatPremium:  3, income: 52,  disability: 13, co2:  770, storm: 1.0, pctNonWhite: 42 },
+  { name: "Northeast Philly", district: "Northeast",   canopy: 24, heatPremium:  0, income: 58,  disability: 12, co2: 1020, storm: 1.3, pctNonWhite: 34 },
+  { name: "Rhawnhurst",       district: "Northeast",   canopy: 20, heatPremium:  2, income: 55,  disability: 13, co2:  850, storm: 1.1, pctNonWhite: 38 },
+  { name: "Oxford Circle",    district: "Northeast",   canopy: 14, heatPremium:  4, income: 40,  disability: 17, co2:  595, storm: 0.8, pctNonWhite: 68 },
+  { name: "Holmesburg",       district: "Northeast",   canopy: 22, heatPremium:  1, income: 54,  disability: 12, co2:  930, storm: 1.2, pctNonWhite: 40 },
 
   // North / Near North — low canopy, high poverty
-  { name: "Kensington",       district: "North",       canopy:  4, heatPremium:  9, income: 18,  disability: 28, equity: 10, co2:  170, storm: 0.2, pctNonWhite: 82 },
-  { name: "Fairhill",         district: "North",       canopy:  3, heatPremium: 10, income: 15,  disability: 30, equity:  8, co2:  128, storm: 0.2, pctNonWhite: 95 },
-  { name: "Hunting Park",     district: "North",       canopy:  6, heatPremium:  8, income: 20,  disability: 26, equity: 14, co2:  255, storm: 0.3, pctNonWhite: 91 },
-  { name: "Strawberry Mans.", district: "North",       canopy:  8, heatPremium:  7, income: 24,  disability: 24, equity: 18, co2:  340, storm: 0.4, pctNonWhite: 88 },
-  { name: "Nicetown",         district: "North",       canopy:  7, heatPremium:  7, income: 22,  disability: 25, equity: 16, co2:  298, storm: 0.4, pctNonWhite: 90 },
-  { name: "Tioga",            district: "North",       canopy:  9, heatPremium:  6, income: 26,  disability: 23, equity: 20, co2:  383, storm: 0.5, pctNonWhite: 88 },
+  { name: "Kensington",       district: "North",       canopy:  4, heatPremium:  9, income: 18,  disability: 28, co2:  170, storm: 0.2, pctNonWhite: 82 },
+  { name: "Fairhill",         district: "North",       canopy:  3, heatPremium: 10, income: 15,  disability: 30, co2:  128, storm: 0.2, pctNonWhite: 95 },
+  { name: "Hunting Park",     district: "North",       canopy:  6, heatPremium:  8, income: 20,  disability: 26, co2:  255, storm: 0.3, pctNonWhite: 91 },
+  { name: "Strawberry Mans.", district: "North",       canopy:  8, heatPremium:  7, income: 24,  disability: 24, co2:  340, storm: 0.4, pctNonWhite: 88 },
+  { name: "Nicetown",         district: "North",       canopy:  7, heatPremium:  7, income: 22,  disability: 25, co2:  298, storm: 0.4, pctNonWhite: 90 },
+  { name: "Tioga",            district: "North",       canopy:  9, heatPremium:  6, income: 26,  disability: 23, co2:  383, storm: 0.5, pctNonWhite: 88 },
 
   // West Philly — mixed equity
-  { name: "West Philly / UC", district: "West",        canopy: 16, heatPremium:  4, income: 35,  disability: 18, equity: 30, co2:  680, storm: 0.9, pctNonWhite: 74 },
-  { name: "Cobbs Creek",      district: "West",        canopy: 25, heatPremium:  0, income: 36,  disability: 17, equity: 46, co2: 1060, storm: 1.4, pctNonWhite: 86 },
-  { name: "Overbrook",        district: "West",        canopy: 29, heatPremium: -1, income: 42,  disability: 15, equity: 52, co2: 1230, storm: 1.6, pctNonWhite: 78 },
-  { name: "Wynnefield",       district: "West",        canopy: 26, heatPremium:  0, income: 48,  disability: 13, equity: 50, co2: 1100, storm: 1.4, pctNonWhite: 68 },
-  { name: "Belmont",          district: "West",        canopy: 20, heatPremium:  2, income: 38,  disability: 16, equity: 40, co2:  850, storm: 1.1, pctNonWhite: 80 },
-  { name: "Carroll Park",     district: "West",        canopy: 11, heatPremium:  5, income: 28,  disability: 22, equity: 24, co2:  468, storm: 0.6, pctNonWhite: 88 },
+  { name: "West Philly / UC", district: "West",        canopy: 16, heatPremium:  4, income: 35,  disability: 18, co2:  680, storm: 0.9, pctNonWhite: 74 },
+  { name: "Cobbs Creek",      district: "West",        canopy: 25, heatPremium:  0, income: 36,  disability: 17, co2: 1060, storm: 1.4, pctNonWhite: 86 },
+  { name: "Overbrook",        district: "West",        canopy: 29, heatPremium: -1, income: 42,  disability: 15, co2: 1230, storm: 1.6, pctNonWhite: 78 },
+  { name: "Wynnefield",       district: "West",        canopy: 26, heatPremium:  0, income: 48,  disability: 13, co2: 1100, storm: 1.4, pctNonWhite: 68 },
+  { name: "Belmont",          district: "West",        canopy: 20, heatPremium:  2, income: 38,  disability: 16, co2:  850, storm: 1.1, pctNonWhite: 80 },
+  { name: "Carroll Park",     district: "West",        canopy: 11, heatPremium:  5, income: 28,  disability: 22, co2:  468, storm: 0.6, pctNonWhite: 88 },
 
   // South Philly
-  { name: "South Philly",     district: "South",       canopy: 10, heatPremium:  6, income: 44,  disability: 14, equity: 32, co2:  425, storm: 0.6, pctNonWhite: 46 },
-  { name: "Grays Ferry",      district: "South",       canopy:  8, heatPremium:  7, income: 28,  disability: 22, equity: 18, co2:  340, storm: 0.4, pctNonWhite: 78 },
-  { name: "Point Breeze",     district: "South",       canopy: 13, heatPremium:  5, income: 52,  disability: 12, equity: 36, co2:  553, storm: 0.7, pctNonWhite: 58 },
-  { name: "Passyunk Square",  district: "South",       canopy: 15, heatPremium:  4, income: 68,  disability: 10, equity: 44, co2:  638, storm: 0.8, pctNonWhite: 34 },
-  { name: "Eastwick",         district: "South",       canopy: 18, heatPremium:  3, income: 38,  disability: 16, equity: 38, co2:  765, storm: 1.0, pctNonWhite: 72 },
-  { name: "League Island",    district: "South",       canopy: 22, heatPremium:  1, income: 46,  disability: 14, equity: 46, co2:  935, storm: 1.2, pctNonWhite: 50 },
+  { name: "South Philly",     district: "South",       canopy: 10, heatPremium:  6, income: 44,  disability: 14, co2:  425, storm: 0.6, pctNonWhite: 46 },
+  { name: "Grays Ferry",      district: "South",       canopy:  8, heatPremium:  7, income: 28,  disability: 22, co2:  340, storm: 0.4, pctNonWhite: 78 },
+  { name: "Point Breeze",     district: "South",       canopy: 13, heatPremium:  5, income: 52,  disability: 12, co2:  553, storm: 0.7, pctNonWhite: 58 },
+  { name: "Passyunk Square",  district: "South",       canopy: 15, heatPremium:  4, income: 68,  disability: 10, co2:  638, storm: 0.8, pctNonWhite: 34 },
+  { name: "Eastwick",         district: "South",       canopy: 18, heatPremium:  3, income: 38,  disability: 16, co2:  765, storm: 1.0, pctNonWhite: 72 },
+  { name: "League Island",    district: "South",       canopy: 22, heatPremium:  1, income: 46,  disability: 14, co2:  935, storm: 1.2, pctNonWhite: 50 },
 
   // Center City + adjacent
-  { name: "Center City",      district: "Center",      canopy: 10, heatPremium:  5, income: 92,  disability: 8,  equity: 40, co2:  425, storm: 0.6, pctNonWhite: 30 },
-  { name: "Fairmount",        district: "Center",      canopy: 20, heatPremium:  2, income: 82,  disability: 9,  equity: 55, co2:  850, storm: 1.1, pctNonWhite: 26 },
-  { name: "Northern Liberties",district:"Center",      canopy: 14, heatPremium:  4, income: 88,  disability: 8,  equity: 42, co2:  595, storm: 0.8, pctNonWhite: 22 },
-  { name: "Fishtown",         district: "Center",      canopy: 12, heatPremium:  5, income: 80,  disability: 9,  equity: 38, co2:  510, storm: 0.7, pctNonWhite: 20 },
-  { name: "Brewerytown",      district: "Center",      canopy: 14, heatPremium:  4, income: 52,  disability: 13, equity: 36, co2:  595, storm: 0.8, pctNonWhite: 60 },
-  { name: "Spring Garden",    district: "Center",      canopy: 16, heatPremium:  3, income: 76,  disability: 9,  equity: 46, co2:  680, storm: 0.9, pctNonWhite: 28 },
+  { name: "Center City",      district: "Center",      canopy: 10, heatPremium:  5, income: 92,  disability: 8,  co2:  425, storm: 0.6, pctNonWhite: 30 },
+  { name: "Fairmount",        district: "Center",      canopy: 20, heatPremium:  2, income: 82,  disability: 9,  co2:  850, storm: 1.1, pctNonWhite: 26 },
+  { name: "Northern Liberties",district:"Center",      canopy: 14, heatPremium:  4, income: 88,  disability: 8,  co2:  595, storm: 0.8, pctNonWhite: 22 },
+  { name: "Fishtown",         district: "Center",      canopy: 12, heatPremium:  5, income: 80,  disability: 9,  co2:  510, storm: 0.7, pctNonWhite: 20 },
+  { name: "Brewerytown",      district: "Center",      canopy: 14, heatPremium:  4, income: 52,  disability: 13, co2:  595, storm: 0.8, pctNonWhite: 60 },
+  { name: "Spring Garden",    district: "Center",      canopy: 16, heatPremium:  3, income: 76,  disability: 9,  co2:  680, storm: 0.9, pctNonWhite: 28 },
 ];
+
+/* ─── SCORES (data/methodology.md) ─────────────────────────────
+   Calculated from the figures above, never typed by hand. Every
+   component is capped to its 0-1 range so no input can push a
+   score below 0 or above 100.
+──────────────────────────────────────────────────────────── */
+const clamp01 = x => Math.max(0, Math.min(1, x));
+const HEAT_MIN = Math.min(...neighborhoods.map(n => n.heatPremium));
+const HEAT_MAX = Math.max(...neighborhoods.map(n => n.heatPremium));
+function equityScore(n) {
+  const deficit = Math.max(0, 30 - n.canopy);                       // points below the 30% canopy goal
+  const heatNorm = (n.heatPremium - HEAT_MIN) / ((HEAT_MAX - HEAT_MIN) || 1);
+  return Math.round(
+    clamp01(1 - deficit / 30) * 35 +
+    clamp01(n.income / 100) * 30 +
+    (1 - clamp01(heatNorm)) * 20 +
+    clamp01(1 - n.disability / 40) * 15
+  );
+}
+function heatRiskScore(n) {
+  const heatNorm = (n.heatPremium - HEAT_MIN) / ((HEAT_MAX - HEAT_MIN) || 1);
+  return Math.round(100 * (
+    clamp01(Math.max(0, 30 - n.canopy) / 30) * 0.40 +
+    clamp01(heatNorm) * 0.30 +
+    clamp01(n.disability / 40) * 0.30
+  ));
+}
+const signedF = x => `${x > 0 ? '+' : x < 0 ? '\u2212' : '\u00b1'}${Math.abs(x)}\u00b0F`;
+neighborhoods.forEach(n => { n.equity = equityScore(n); n.heatRisk = heatRiskScore(n); });
+
 
 /* ─── HELPERS ───────────────────────────────────────────── */
 function canopyColor(pct) {
@@ -970,7 +1001,7 @@ function buildGrid() {
     cell.addEventListener('click', () => selectNeighborhood(i));
     cell.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectNeighborhood(i); }});
     cell.addEventListener('mouseenter', e => showTip(e,
-      `<strong>${n.name}</strong><br>District: ${n.district}<br>Canopy: ${n.canopy}%<br>Equity Score: ${n.equity}/100<br>Heat Premium: +${n.heatPremium}°F`
+      `<strong>${n.name}</strong><br>District: ${n.district}<br>Canopy: ${n.canopy}%<br>Equity Score: ${n.equity}/100<br>Heat Premium: ${signedF(n.heatPremium)}`
     ));
     cell.addEventListener('mousemove', moveTip);
     cell.addEventListener('mouseleave', hideTip);
@@ -1075,7 +1106,7 @@ function renderEquityTab() {
     <div class="equity-card ${levels[i].cls}">
       <span class="score" style="color:${equityColor(n.equity)}">${n.equity}</span>
       <h4>${n.name}</h4>
-      <p>${n.district} District — only <strong>${n.canopy}% canopy</strong>. ${n.disability}% Disabled residents face +${n.heatPremium}°F heat premium. Median income ${formatIncome(n.income)}.</p>
+      <p>${n.district} District — only <strong>${n.canopy}% canopy</strong>. ${n.disability}% Disabled residents face ${signedF(n.heatPremium)} heat premium. Median income ${formatIncome(n.income)}.</p>
       <span class="tag" style="background:${equityColor(n.equity)}20;color:${equityColor(n.equity)}">${levels[i].label}</span>
     </div>
   `).join('');
@@ -1271,7 +1302,7 @@ function generatePolicy() {
     planting: {
       title: 'Street Tree Planting Program',
       icon: '🌳',
-      description: `A targeted street tree planting initiative in ${n.name} would directly address the neighborhood's ${n.canopy}% canopy coverage — ${30 - n.canopy > 0 ? `${30 - n.canopy} percentage points below the 30% citywide goal` : 'above the 30% goal, maintaining leadership'}. With ${n.disability}% of residents identifying as Disabled and a heat premium of +${n.heatPremium}°F, shade trees along pedestrian corridors serve as both climate infrastructure and disability justice.`,
+      description: `A targeted street tree planting initiative in ${n.name} would directly address the neighborhood's ${n.canopy}% canopy coverage — ${30 - n.canopy > 0 ? `${30 - n.canopy} percentage points below the 30% citywide goal` : 'above the 30% goal, maintaining leadership'}. With ${n.disability}% of residents identifying as Disabled and a heat premium of ${signedF(n.heatPremium)}, shade trees along pedestrian corridors serve as both climate infrastructure and disability justice.`,
       metrics: `At ${budget}, this initiative could plant an estimated ${Math.round(parseFloat(budget.replace(/[^0-9.]/g,'')) * (budget.includes('K') ? 1000 : 1000000) / 800)} trees, providing ${Math.round(parseFloat(budget.replace(/[^0-9.]/g,'')) * (budget.includes('K') ? 1000 : 1000000) / 800 * 0.22).toLocaleString()} tons CO₂ capture annually at maturity.`,
       equity: `${n.name}'s median income of ${formatIncome(n.income)} and ${n.pctNonWhite}% non-white population make it a priority for Philadelphia's tree equity initiative. The City should target vacant lots, school grounds, and arterial streets first.`,
       next: ['Draft City Council resolution', 'Apply to USFS Urban & Community Forestry Grant', 'Partner with Neighborhood Advisory Committee']
@@ -1295,7 +1326,7 @@ function generatePolicy() {
     shade_transit: {
       title: 'Shade at Transit Stops',
       icon: '🚌',
-      description: `${n.name}'s +${n.heatPremium}°F heat premium hits SEPTA riders hardest — including the ${n.disability}% of residents who are Disabled and may depend on transit without alternatives. Every bus shelter in the neighborhood should be inventoried for shade cover and prioritized for tree planting within 15 feet.`,
+      description: `${n.name}'s ${signedF(n.heatPremium)} heat premium hits SEPTA riders hardest — including the ${n.disability}% of residents who are Disabled and may depend on transit without alternatives. Every bus shelter in the neighborhood should be inventoried for shade cover and prioritized for tree planting within 15 feet.`,
       metrics: `${budget} can audit and remediate the estimated ${Math.round(parseFloat(budget.replace(/[^0-9.]/g,'')) * (budget.includes('K') ? 1000 : 1000000) / 12000)} transit stops in the neighborhood with tree planting or shade structures, reducing wait-time heat exposure by an estimated 40%.`,
       equity: `SEPTA's Disability Advisory Committee should co-design this program. Shade at transit stops is a direct ADA and Title VI equity intervention, not merely a sustainability amenity.`,
       next: ['Map all SEPTA stops in neighborhood', 'File joint proposal with SEPTA Sustainability', 'Engage Transit Forward Philadelphia']
@@ -1392,20 +1423,15 @@ function renderVulnTab() {
   drawVulnChart();
 
   // Heat risk bars
-  const sorted = [...neighborhoods].sort((a, b) => {
-    const riskA = (10 - a.canopy/5) * 0.4 + a.heatPremium * 0.3 + a.disability * 0.3;
-    const riskB = (10 - b.canopy/5) * 0.4 + b.heatPremium * 0.3 + b.disability * 0.3;
-    return riskB - riskA;
-  }).slice(0, 16);
+  const sorted = [...neighborhoods].sort((a, b) => b.heatRisk - a.heatRisk).slice(0, 16);
 
   const riskBars = document.getElementById('heat-risk-bars');
   const maxRisk = 100;
   riskBars.innerHTML = sorted.map(n => {
-    const raw = (Math.max(0, 10 - n.canopy/5) * 0.4 + Math.max(0, n.heatPremium) * 0.3 + n.disability * 0.3);
-    const risk = Math.min(Math.round(raw * 3.5), 100);
+    const risk = n.heatRisk;
     return `
       <div class="bar-row">
-        <div class="bar-name">${n.name}<br><span style="font-size:0.65rem;font-weight:400;color: #57544e">${n.disability}% Disabled · +${n.heatPremium}°F</span></div>
+        <div class="bar-name">${n.name}<br><span style="font-size:0.65rem;font-weight:400;color: #57544e">${n.disability}% Disabled · ${signedF(n.heatPremium)}</span></div>
         <div class="bar-track">
           <div class="bar-fill" style="width:0%;background:${heatColor(n.heatPremium)}" data-w="${risk}">
             <span class="bar-val">Risk: ${risk}/100</span>
