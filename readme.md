@@ -84,7 +84,7 @@ Urban tree canopy tools almost never center disability. CanopyWatch builds this 
 
 ## Data Sources
 
-All data is modeled from publicly available sources for planning and advocacy purposes. Not for regulatory use.
+> **Data status (November 2026):** the neighborhood figures in `index.html` are **approximate estimates** compiled for planning and advocacy. They aren't yet calculated directly from the datasets below, which are the intended sources for a planned rebuild. The equity and heat-risk scores **are** calculated in the page from those figures, using the formulas in `data/methodology.md`. Not for regulatory use.
 
 |Dataset                             |Source                                               |Use                                 |
 |------------------------------------|-----------------------------------------------------|------------------------------------|
