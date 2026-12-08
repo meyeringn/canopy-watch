@@ -3,7 +3,8 @@
 Single-file static site (`index.html`, GitHub Pages from `main`). Tree canopy, heat, and disability equity across 36 Philadelphia neighborhoods. No build step, no libraries, no backend.
 
 ## Check your work
-- No test suite yet. Serve with `python3 -m http.server 8000`, open http://localhost:8000, and check the console for errors (including "Refused to load", which means the CSP blocked something).
+- Run `node --test tests/*.test.js` after every change (no installs; GitHub Actions runs it too). It checks the neighborhood data, keeps both score formulas between 0 and 100, and checks that the weights match `data/methodology.md`.
+- Serve with `python3 -m http.server 8000`, open http://localhost:8000, and check the console for errors (including "Refused to load", which means the CSP blocked something).
 - Look at 375px and 1280px widths before calling UI work done.
 
 ## Data honesty
