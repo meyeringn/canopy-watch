@@ -1,10 +1,11 @@
 # 🌳 CanopyWatch — Urban Tree Equity Mapper
 
+[![Tests](https://github.com/meyeringn/canopy-watch/actions/workflows/test.yml/badge.svg)](https://github.com/meyeringn/canopy-watch/actions/workflows/test.yml) [![Accessibility check](https://github.com/meyeringn/canopy-watch/actions/workflows/accessibility.yml/badge.svg)](https://github.com/meyeringn/canopy-watch/actions/workflows/accessibility.yml) [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/meyeringn/canopy-watch/badge)](https://scorecard.dev/viewer/?uri=github.com/meyeringn/canopy-watch) [![License](https://img.shields.io/github/license/meyeringn/canopy-watch)](license) [![Latest release](https://img.shields.io/github/v/release/meyeringn/canopy-watch?label=release)](https://github.com/meyeringn/canopy-watch/releases/latest)
+
 > *Visualizing the green gap — and the heat gap — across Philadelphia neighborhoods.*
 
 **Data last verified:** November 2026
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Data: Open](https://img.shields.io/badge/Data-Open%20Source-52b788)](https://opendataphilly.org)
 [![Tool: Self-Contained](https://img.shields.io/badge/Tool-Single%20HTML-1a3a2a)](index.html)
 [![Accessibility: WCAG 2.1](https://img.shields.io/badge/Accessibility-WCAG%202.1-blue)](https://www.w3.org/WAI/WCAG21/quickref/)
@@ -94,7 +95,6 @@ Urban tree canopy tools almost never center disability. CanopyWatch builds this 
 |Philadelphia Neighborhood Boundaries|OpenDataPhilly / PCPC                                |Geographic boundaries               |
 |Urban Heat Island Effect            |NOAA / Climate Central                               |Heat premium estimates              |
 |Tree Benefits Estimator             |i-Tree (USDA Forest Service)                         |CO₂ capture, stormwater management  |
-
 
 > **Methodology note:** Equity Score is a composite index combining income (30%), canopy deficit relative to 30% goal (35%), heat premium (20%), and disability prevalence (15%). Heat-Health Risk Index weights canopy deficit (40%), heat premium (30%), and disability prevalence (30%).
 
