@@ -1,5 +1,7 @@
 # 🌳 CanopyWatch — Urban Tree Equity Mapper
 
+> **This project is archived (December 2026).** Its neighborhood canopy and heat figures are approximate estimates, not measurements, so please don't cite them. For tree canopy data, use the City's [Tree Canopy Outlines on OpenDataPhilly](https://opendataphilly.org/datasets/ppr-tree-canopy/). For a block-level climate picture from public data, see [Philly Climate Story](https://meyeringn.github.io/philly-climate-story/).
+
 [![Tests](https://github.com/meyeringn/canopy-watch/actions/workflows/test.yml/badge.svg)](https://github.com/meyeringn/canopy-watch/actions/workflows/test.yml) [![Accessibility check](https://github.com/meyeringn/canopy-watch/actions/workflows/accessibility.yml/badge.svg)](https://github.com/meyeringn/canopy-watch/actions/workflows/accessibility.yml) [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/meyeringn/canopy-watch/badge)](https://scorecard.dev/viewer/?uri=github.com/meyeringn/canopy-watch) [![License](https://img.shields.io/github/license/meyeringn/canopy-watch)](license) [![Latest release](https://img.shields.io/github/v/release/meyeringn/canopy-watch?label=release)](https://github.com/meyeringn/canopy-watch/releases/latest)
 
 > *Visualizing the green gap — and the heat gap — across Philadelphia neighborhoods.*
